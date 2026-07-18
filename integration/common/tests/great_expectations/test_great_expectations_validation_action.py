@@ -348,20 +348,27 @@ def test_dataset_from_pandas_source_v3_api(tmpdir):
 
 
 @pytest.mark.parametrize(
-    ("url", "expected_connection_url"),
+    ("url", "expected_connection_url", "expected_namespace"),
     [
-        ("postgresql://user:pass@localhost:5432/db?sslmode=require", "postgresql://localhost:5432/db"),
-        ("postgresql://user:pass@localhost:0/db", "postgresql://localhost:0/db"),
-        ("postgresql://user:pass@[::1]/db", "postgresql://[::1]/db"),
+        (
+            "postgresql://user:pass@localhost:5432/db?sslmode=require",
+            "postgresql://localhost:5432/db",
+            "postgresql://localhost:5432",
+        ),
+        ("postgresql://user:pass@localhost:0/db", "postgresql://localhost:0/db", "postgresql://localhost:0"),
+        ("postgresql://user:pass@[::1]/db", "postgresql://[::1]/db", "postgresql://[::1]"),
     ],
 )
-def test_source_strips_credentials_and_preserves_authority(url, expected_connection_url):
+def test_source_strips_credentials_and_preserves_authority(url, expected_connection_url, expected_namespace):
     action = OpenLineageValidationAction.__new__(OpenLineageValidationAction)
 
     source = action._source(urlparse(url))
 
     assert source.scheme == "postgresql"
     assert source.connection_url == expected_connection_url
+    # The namespace (Source.name) must carry the port too, otherwise two databases
+    # on the same host but different ports collapse to one dataset identity.
+    assert source.name == expected_namespace
 
 
 def test_file_size_expectations_parser():
