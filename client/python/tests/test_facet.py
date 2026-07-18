@@ -11,10 +11,13 @@ import pytest
 from openlineage.client.client import OpenLineageClient
 from openlineage.client.constants import __version__ as OPENLINEAGE_CLIENT_VERSION
 from openlineage.client.facet import (
+    SCHEMA_URI,
+    Assertion,
     BaseFacet,
     ColumnLineageDatasetFacet,
     ColumnLineageDatasetFacetFieldsAdditional,
     ColumnLineageDatasetFacetFieldsAdditionalInputFields,
+    DataQualityAssertionsDatasetFacet,
     DatasetVersionDatasetFacet,
     JobTypeJobFacet,
     LifecycleStateChange,
@@ -528,3 +531,11 @@ def test_facet_copy_serialization_parent_run_facet():
     )
     facet_copy = copy.deepcopy(facet)
     assert Serde.to_json(facet) == Serde.to_json(facet_copy)
+
+
+def test_data_quality_assertions_facet_schema_url_is_absolute():
+    facet = DataQualityAssertionsDatasetFacet(
+        assertions=[Assertion(assertion="not_null", success=True, column="id")],
+    )
+    serialized = json.loads(Serde.to_json(facet))
+    assert serialized["_schemaURL"] == SCHEMA_URI + "#/definitions/DataQualityAssertionsDatasetFacet"

@@ -201,7 +201,7 @@ class DataQualityAssertionsDatasetFacet(BaseFacet):
 
     @staticmethod
     def _get_schema() -> str:
-        return "#/definitions/DataQualityAssertionsDatasetFacet"
+        return SCHEMA_URI + "#/definitions/DataQualityAssertionsDatasetFacet"
 
 
 @attr.s
